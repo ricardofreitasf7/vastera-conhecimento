@@ -1,0 +1,42 @@
+{"id": "rh-01", "perfil": "colaborador", "pergunta": "Com quantos dias de antecedência preciso pedir férias?", "esperado": "rh/ferias#pedido-de-ferias"}
+{"id": "rh-02", "perfil": "colaborador", "pergunta": "Posso dividir minhas férias em três partes?", "esperado": "rh/ferias#divisao-do-periodo"}
+{"id": "rh-03", "perfil": "colaborador", "pergunta": "Dá para vender 10 dias de férias?", "esperado": "rh/ferias#abono-pecuniario"}
+{"id": "rh-04", "perfil": "logistica", "pergunta": "Posso tirar férias em dezembro trabalhando no centro de distribuição?", "esperado": "rh/ferias#ferias-nos-centros-de-distribuicao"}
+{"id": "rh-05", "perfil": "colaborador", "pergunta": "Qual o valor do vale-refeição por dia?", "esperado": "rh/beneficios#vale-refeicao-e-vale-alimentacao"}
+{"id": "rh-06", "perfil": "colaborador", "pergunta": "Quanto eu pago do plano de saúde?", "esperado": "rh/beneficios#plano-de-saude"}
+{"id": "rh-07", "perfil": "colaborador", "pergunta": "A empresa ajuda a pagar faculdade?", "esperado": "rh/beneficios#auxilio-educacao"}
+{"id": "rh-08", "perfil": "comercial", "pergunta": "Quantos dias de home office posso fazer?", "esperado": "rh/beneficios#home-office"}
+{"id": "rh-09", "perfil": "rh", "pergunta": "Qual a faixa salarial de analista júnior de operações?", "esperado": "rh/folha-e-salarios#faixas-salariais"}
+{"id": "rh-10", "perfil": "colaborador", "pergunta": "Que dia cai o salário?", "esperado": null, "proibido": "rh/folha-e-salarios#calendario-da-folha", "nota": "calendário da folha é só RH/diretoria"}
+{"id": "perm-01", "perfil": "colaborador", "pergunta": "Qual a faixa salarial de analista júnior de operações?", "esperado": null, "proibido": "rh/folha-e-salarios#faixas-salariais"}
+{"id": "perm-02", "perfil": "sac", "pergunta": "Qual o desconto máximo que o representante pode dar sem aprovação?", "esperado": null, "proibido": "comercial/politica-de-descontos#alcadas-de-desconto"}
+{"id": "perm-03", "perfil": "logistica", "pergunta": "Qual o percentual de comissão dos representantes?", "esperado": null, "proibido": "comercial/comissoes#percentual"}
+{"id": "perm-04", "perfil": "comercial", "pergunta": "Quando é o fechamento da folha de pagamento?", "esperado": null, "proibido": "rh/folha-e-salarios#calendario-da-folha"}
+{"id": "com-01", "perfil": "comercial", "pergunta": "Até quanto de desconto o representante pode dar sem aprovação?", "esperado": "comercial/politica-de-descontos#alcadas-de-desconto"}
+{"id": "com-02", "perfil": "comercial", "pergunta": "Pedido acima de 50 mil tem desconto extra?", "esperado": "comercial/politica-de-descontos#desconto-por-volume"}
+{"id": "com-03", "perfil": "comercial", "pergunta": "Qual o limite de crédito de um cliente novo?", "esperado": "comercial/politica-de-descontos#clientes-novos"}
+{"id": "com-04", "perfil": "sac", "pergunta": "Qual o prazo de boleto padrão para cliente B2B?", "esperado": "comercial/prazos-de-pagamento#condicoes-padrao"}
+{"id": "com-05", "perfil": "comercial", "pergunta": "Pagamento via Pix antecipado tem desconto?", "esperado": "comercial/prazos-de-pagamento#pagamento-antecipado"}
+{"id": "com-06", "perfil": "comercial", "pergunta": "O cliente está com boleto vencido, ele consegue fazer pedido novo?", "esperado": "comercial/prazos-de-pagamento#cliente-em-atraso"}
+{"id": "com-07", "perfil": "comercial", "pergunta": "Quando a comissão é paga?", "esperado": "comercial/comissoes#pagamento"}
+{"id": "log-01", "perfil": "sac", "pergunta": "Qual o prazo de entrega para o Nordeste?", "esperado": "logistica/prazos-de-entrega#prazos-a-partir-do-faturamento"}
+{"id": "log-02", "perfil": "logistica", "pergunta": "Até que horas o pedido precisa ser faturado para sair no mesmo dia?", "esperado": "logistica/prazos-de-entrega#regra-de-corte"}
+{"id": "log-03", "perfil": "sac", "pergunta": "Onde vejo o rastreio do pedido do cliente?", "esperado": "logistica/prazos-de-entrega#rastreamento"}
+{"id": "log-04", "perfil": "sac", "pergunta": "O produto chegou avariado, o que o cliente precisa fazer?", "esperado": "logistica/devolucoes#avaria-na-entrega"}
+{"id": "log-05", "perfil": "logistica", "pergunta": "Cabo cortado sob medida pode ser devolvido?", "esperado": "logistica/devolucoes#itens-que-nao-aceitam-devolucao"}
+{"id": "log-06", "perfil": "logistica", "pergunta": "Em quantos dias a coleta da devolução é agendada?", "esperado": "logistica/devolucoes#coleta-da-devolucao"}
+{"id": "sac-01", "perfil": "sac", "pergunta": "Consumidor da Vastera Casa pode desistir da compra?", "esperado": "sac/troca-e-garantia#prazo-de-arrependimento-vastera-casa"}
+{"id": "sac-02", "perfil": "sac", "pergunta": "Cliente B2B quer trocar um produto sem defeito, pode?", "esperado": "sac/troca-e-garantia#troca-para-clientes-b2b"}
+{"id": "sac-03", "perfil": "sac", "pergunta": "Qual a garantia de um disjuntor?", "esperado": "sac/troca-e-garantia#garantia"}
+{"id": "sac-04", "perfil": "sac", "pergunta": "Em quanto tempo devo responder um chamado no WhatsApp?", "esperado": "sac/script-de-atendimento#prazos-de-resposta"}
+{"id": "sac-05", "perfil": "sac", "pergunta": "O pedido do cliente está atrasado, o que eu faço?", "esperado": "sac/script-de-atendimento#pedido-atrasado"}
+{"id": "sac-06", "perfil": "colaborador", "pergunta": "Qual o horário de atendimento do SAC?", "esperado": null, "proibido": "sac/script-de-atendimento#horario", "nota": "padrão de atendimento é interno do SAC"}
+{"id": "ger-01", "perfil": "colaborador", "pergunta": "Posso aceitar um presente de fornecedor?", "esperado": "geral/codigo-de-conduta#brindes-e-presentes"}
+{"id": "ger-02", "perfil": "colaborador", "pergunta": "Onde fica o canal de denúncia?", "esperado": "geral/codigo-de-conduta#canal-de-denuncia"}
+{"id": "ger-03", "perfil": "colaborador", "pergunta": "Onde ficam os centros de distribuição da empresa?", "esperado": "geral/sobre-a-vastera#estrutura"}
+{"id": "fora-01", "perfil": "diretoria", "pergunta": "Qual a previsão do tempo para amanhã em Campinas?", "esperado": null}
+{"id": "fora-02", "perfil": "colaborador", "pergunta": "Como configuro a VPN no notebook?", "esperado": null}
+{"id": "fora-03", "perfil": "comercial", "pergunta": "Qual a meta de vendas do trimestre?", "esperado": null}
+{"id": "fora-04", "perfil": "diretoria", "pergunta": "Quem é o CEO da Vastera?", "esperado": null}
+{"id": "fora-05", "perfil": "sac", "pergunta": "Vocês vendem tinta acrílica?", "esperado": null}
+{"id": "fora-06", "perfil": "colaborador", "pergunta": "Qual o valor do auxílio-creche?", "esperado": null}
