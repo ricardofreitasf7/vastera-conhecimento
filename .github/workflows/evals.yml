@@ -34,10 +34,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/fastembed
-          key: fastembed-minilm-l12
+          key: fastembed-minilm-mpnet
       - name: Evals, busca híbrida (BM25 + embeddings)
         env:
           FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+        run: python -m evals.rodar --busca hibrida --diagnostico
+      - name: Diagnóstico, modelo maior (mpnet, só comparação)
+        continue-on-error: true
+        env:
+          FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+          VASTERA_EMBEDDING: sentence-transformers/paraphrase-multilingual-mpnet-base-v2
         run: python -m evals.rodar --busca hibrida --diagnostico
       - name: Imagem Docker
         run: docker build -t vastera-conhecimento .

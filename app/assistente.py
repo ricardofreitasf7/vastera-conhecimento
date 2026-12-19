@@ -18,7 +18,7 @@ from .busca import BM25, normalizar
 MODELO = os.environ.get("VASTERA_MODELO", "claude-haiku-5-5")
 NOTA_MINIMA = float(os.environ.get("VASTERA_NOTA_MINIMA", "2.5"))
 COBERTURA_MINIMA = float(os.environ.get("VASTERA_COBERTURA_MINIMA", "0.4"))
-SIMILARIDADE_MINIMA = float(os.environ.get("VASTERA_SIMILARIDADE_MINIMA", "0.55"))
+SIMILARIDADE_MINIMA = float(os.environ.get("VASTERA_SIMILARIDADE_MINIMA", "0.62"))
 BUSCA = os.environ.get("VASTERA_BUSCA", "bm25")  # "bm25" ou "hibrida"
 
 NAO_SEI = ("Não encontrei essa informação nos documentos que o seu perfil pode consultar. "
