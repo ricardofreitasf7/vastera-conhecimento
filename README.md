@@ -27,7 +27,7 @@ flowchart LR
     C -- sim --> S[Resposta + fontes]
 ```
 
-1. **Base**: 12 documentos em Markdown (`base/`) de RH, Comercial, Logística, SAC e geral. Cada um diz no cabeçalho o setor, quem pode ler e a data de atualização. Cada seção `##` vira um trecho (36 ao todo).
+1. **Base**: 12 documentos em Markdown (`base/`) de RH, Comercial, Logística, SAC e geral. Cada um diz no cabeçalho o setor, quem pode ler e a data de atualização. Cada seção `##` vira um trecho (37 ao todo).
 2. **Permissão antes da busca**: o trecho que o perfil não pode ler não entra no ranking nem chega ao modelo. No PostgreSQL, isso é um `WHERE acesso && ARRAY[perfil, 'todos']` na própria consulta vetorial.
 3. **Busca híbrida**: BM25 acha palavras exatas (valores, siglas) e os embeddings acham sinônimos ("faculdade" encontra "graduação"). As duas listas são unidas por Reciprocal Rank Fusion, que usa a posição e não a nota, porque as escalas são diferentes.
 4. **"Não sei" em duas camadas**: a busca barra o que claramente não tem relação, sem gastar chamada. O LLM recebe a instrução de responder `NAO_SEI` quando os trechos não respondem, e essa é a recusa final.
