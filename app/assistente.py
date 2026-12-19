@@ -8,6 +8,7 @@ o que permite rodar a demo e os evals de busca sem custo.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 
 from . import permissoes
@@ -26,6 +27,16 @@ Responda em português, em no máximo 4 frases, usando SOMENTE os trechos fornec
 Cite a fonte de cada afirmação com o número do trecho entre colchetes, como [1].
 Se os trechos não respondem à pergunta, responda exatamente: NAO_SEI.
 Nunca invente valores, prazos ou nomes que não estejam nos trechos."""
+
+
+def limpar(texto: str) -> str:
+    """Padroniza a saída do modelo: alguns (como o gpt-oss) citam com 【1】 e usam
+    espaços e hifens unicode (U+202F, U+2011) que quebram busca e comparação."""
+    texto = re.sub(r"【\s*(\d+)\s*】", r"[\1]", texto)
+    texto = re.sub(r"[\u00a0\u2007\u202f\u2009]", " ", texto)
+    texto = texto.replace("\u2011", "-")
+    texto = re.sub(r"(\d) %", r"\1%", texto)
+    return texto.strip()
 
 
 @dataclass
@@ -89,7 +100,7 @@ class Assistente:
         )
         if msg.stop_reason == "refusal":
             return Resposta(NAO_SEI, sabe=False, modo="llm")
-        texto = "".join(b.text for b in msg.content if b.type == "text").strip()
+        texto = limpar("".join(b.text for b in msg.content if b.type == "text"))
         if not texto or "NAO_SEI" in texto:
             return Resposta(NAO_SEI, sabe=False, modo="llm")
         usados = {f["n"] for f in fontes if f"[{f['n']}]" in texto}
