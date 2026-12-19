@@ -37,6 +37,18 @@ Os evals rodam a cada push no GitHub Actions, sem LLM e sem custo (`evals/casos.
 
 O build quebra se qualquer métrica cair abaixo do mínimo.
 
+Há também um eval da resposta do LLM (`evals/rodar_llm.py`), disparado à mão no Actions para não gastar a cota gratuita. Ele confere se a resposta traz o fato certo (prazo, valor, percentual) e cita a fonte. Rodada de 19/12/2026 com `openai/gpt-oss-120b` na Groq:
+
+| Métrica | Resultado |
+|---|---|
+| Respondeu (não recusou indevidamente) | 90% |
+| Trouxe o fato esperado | 90% |
+| Citou a fonte | 90% |
+
+Os 3 erros são os mesmos da busca (sinônimos): o modelo nem é chamado nesses casos.
+
+**Bug real encontrado:** na primeira rodada o resultado foi 60%, mas as respostas estavam certas. O gpt-oss cita com `【1】` em vez de `[1]` e usa espaços unicode estreitos (`10 %`), o que quebrava a conferência. A correção (`limpar()` em `app/assistente.py`) padroniza a saída antes de devolver.
+
 ## Rodando
 
 ```bash
