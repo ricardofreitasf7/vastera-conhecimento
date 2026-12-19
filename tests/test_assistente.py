@@ -55,3 +55,19 @@ def test_recusa_de_seguranca_do_modelo_vira_nao_sei():
     a = Assistente(cliente=ClienteFalso("", stop_reason="refusal"))
     r = a.perguntar("Com quantos dias de antecedência peço férias?", "colaborador")
     assert not r.sabe
+
+
+def test_adaptador_groq_traduz_a_resposta():
+    import httpx
+
+    from app.groq import ClienteGroq
+
+    def responder(req):
+        corpo = req.read().decode()
+        assert '"role":"system"' in corpo.replace(" ", "")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "Prazo de 45 dias [1]."}}]})
+
+    cliente = ClienteGroq("chave-de-teste", http=httpx.Client(transport=httpx.MockTransport(responder)))
+    a = Assistente(cliente=cliente)
+    r = a.perguntar("Com quantos dias de antecedência peço férias?", "colaborador")
+    assert r.modo == "llm" and "45 dias" in r.texto

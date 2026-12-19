@@ -1,7 +1,8 @@
 """Monta a resposta: permissão -> busca -> decisão de "não sei" -> resposta com fontes.
 
 Com ANTHROPIC_API_KEY definida, o Claude Haiku 5.5 redige a resposta usando só os
-trechos recuperados. Sem a chave, o modo extrativo devolve o trecho mais relevante,
+trechos recuperados. Com GROQ_API_KEY (plano gratuito), quem redige é um modelo aberto
+servido pela Groq. Sem a chave, o modo extrativo devolve o trecho mais relevante,
 o que permite rodar a demo e os evals de busca sem custo.
 """
 from __future__ import annotations
@@ -43,6 +44,9 @@ class Assistente:
         if self.cliente is None and os.environ.get("ANTHROPIC_API_KEY"):
             import anthropic
             self.cliente = anthropic.Anthropic()
+        elif self.cliente is None and os.environ.get("GROQ_API_KEY"):
+            from .groq import ClienteGroq
+            self.cliente = ClienteGroq()
 
     def _indice(self, perfil: str) -> BM25:
         # um índice por perfil: a permissão vale antes do ranking

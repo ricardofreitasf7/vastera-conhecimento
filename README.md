@@ -16,14 +16,14 @@ flowchart LR
     F --> B[Busca BM25 nos trechos permitidos]
     B --> D{Achou trecho relevante?}
     D -- não --> N["Não sei" + orientação]
-    D -- sim --> L[Claude Haiku 5.5 redige com citações]
+    D -- sim --> L[LLM redige com citações: Groq ou Claude]
     L --> R[Resposta + fontes]
 ```
 
 1. **Base**: 12 documentos em Markdown (`base/`) de RH, Comercial, Logística, SAC e geral. Cada um tem no cabeçalho o setor, quem pode ler e a data de atualização. Cada seção `##` vira um trecho.
 2. **Permissão antes da busca**: cada perfil tem um índice só com o que pode ler. Um trecho proibido nunca entra no ranking nem chega ao modelo.
 3. **"Não sei"**: se a nota da busca ou a cobertura dos termos da pergunta ficam abaixo do limite, o assistente recusa sem chamar o LLM (e sem gastar).
-4. **Resposta**: com `ANTHROPIC_API_KEY`, o Claude Haiku 5.5 redige a resposta usando só os trechos e cita cada um como `[1]`. Sem a chave, o modo extrativo devolve o trecho mais relevante.
+4. **Resposta**: o LLM redige a resposta usando só os trechos e cita cada um como `[1]`. Dá para usar o plano gratuito da Groq (`GROQ_API_KEY`, modelo aberto gpt-oss-120b) ou o Claude Haiku 5.5 (`ANTHROPIC_API_KEY`). Sem chave nenhuma, o modo extrativo devolve o trecho mais relevante.
 
 ## Evals
 
@@ -52,6 +52,7 @@ Perfis disponíveis: `colaborador`, `rh`, `comercial`, `logistica`, `sac`, `dire
 ## Decisões
 
 - **BM25 antes de embeddings.** A primeira versão usa busca lexical em Python puro para rodar em qualquer lugar e servir de linha de base. A busca vetorial (PostgreSQL + pgvector com embeddings multilíngues abertos) entra na próxima etapa e só fica se ganhar nos mesmos evals.
+- **Provedor trocável.** O assistente fala com uma interface única; a Groq gratuita serve para desenvolver, e o Claude Haiku 5.5 entra quando valer pagar centavos pela qualidade. Os mesmos evals vão comparar os dois.
 - **Claude Haiku 5.5** pelo custo (US$ 0,10 por milhão de tokens de entrada e US$ 0,50 de saída): uma pergunta com 3 trechos custa uma fração de centavo.
 - **Recusar antes de chamar o modelo.** Pergunta sem trecho relevante não vai para o LLM: é mais barato e reduz resposta inventada.
 
