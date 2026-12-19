@@ -1,7 +1,7 @@
 """Modelos de embedding.
 
-- FastEmbed: modelo multilíngue aberto (paraphrase-multilingual-MiniLM-L12-v2, 384
-  dimensões, ~220 MB, ONNX). Roda na CPU, sem custo e sem mandar texto para fora.
+- FastEmbed: modelo multilíngue aberto (paraphrase-multilingual-mpnet-base-v2, 768
+  dimensões, ~1 GB, ONNX). Roda na CPU, sem custo e sem mandar texto para fora.
 - Falso: vetores determinísticos por hashing, só para os testes rodarem offline.
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ import os
 
 import numpy as np
 
-MODELO_EMBEDDING = os.environ.get("VASTERA_EMBEDDING", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+MODELO_EMBEDDING = os.environ.get("VASTERA_EMBEDDING", "sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
 
 
 def _normalizar(m: np.ndarray) -> np.ndarray:

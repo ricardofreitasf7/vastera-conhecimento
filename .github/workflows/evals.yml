@@ -35,15 +35,18 @@ jobs:
         with:
           path: ~/.cache/fastembed
           key: fastembed-minilm-mpnet
-      - name: Evals, busca híbrida (BM25 + embeddings)
+      - name: Evals, busca híbrida (BM25 + embeddings mpnet)
         env:
           FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
-        run: python -m evals.rodar --busca hibrida --diagnostico
-      - name: Diagnóstico, modelo maior (mpnet, só comparação)
+        # na híbrida a busca é só o 1º filtro: a recusa final é do LLM e é medida
+        # de ponta a ponta no workflow "Evals com LLM"
+        run: python -m evals.rodar --busca hibrida --minimo-acerto 0.9 --minimo-nao-sei 0.7 --diagnostico
+      - name: Comparação, modelo menor (MiniLM)
         continue-on-error: true
         env:
           FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
-          VASTERA_EMBEDDING: sentence-transformers/paraphrase-multilingual-mpnet-base-v2
-        run: python -m evals.rodar --busca hibrida --diagnostico
+          VASTERA_EMBEDDING: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+          VASTERA_SIMILARIDADE_MINIMA: "0.62"
+        run: python -m evals.rodar --busca hibrida --minimo-acerto 0.9 --minimo-nao-sei 0.7
       - name: Imagem Docker
         run: docker build -t vastera-conhecimento .

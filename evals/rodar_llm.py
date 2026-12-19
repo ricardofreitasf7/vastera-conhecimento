@@ -4,9 +4,8 @@ Para cada pergunta com resposta na base, confere se o modelo:
 - respondeu (não disse "não sei" indevidamente),
 - trouxe o fato esperado (campo "contem" do caso),
 - citou pelo menos uma fonte como [n].
-As perguntas sem resposta já são barradas antes do LLM e ficam no evals.rodar.
 
-Uso: python -m evals.rodar_llm [--pausa 8]
+Também confere, de ponta a ponta, se o assistente recusa as perguntas sem resposta\nou sem permissão.\n\nUso: python -m evals.rodar_llm [--pausa 8]
 """
 from __future__ import annotations
 
@@ -26,6 +25,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pausa", type=float, default=8.0, help="segundos entre chamadas (limite do plano grátis)")
     ap.add_argument("--minimo-fato", type=float, default=0.8)
+    ap.add_argument("--minimo-recusa", type=float, default=0.9)
     args = ap.parse_args()
 
     a = Assistente()
@@ -33,8 +33,14 @@ def main() -> int:
         print("Defina GROQ_API_KEY ou ANTHROPIC_API_KEY.")
         return 2
     casos = [json.loads(l) for l in CASOS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    sem_resposta = [c for c in casos if not c["esperado"]]
     casos = [c for c in casos if c.get("contem")]
-    respondeu = fato = citou = 0
+    respondeu = fato = citou = recusou = 0
+    for c in sem_resposta:
+        r = a.perguntar(c["pergunta"], c["perfil"])
+        recusou += not r.sabe
+        print(f"{'ok ' if not r.sabe else 'ERR'} {c['id']:7} (devia recusar) {c['pergunta']}\n      -> {r.texto[:160]}")
+        time.sleep(args.pausa)
     for c in casos:
         r = a.perguntar(c["pergunta"], c["perfil"])
         ok_resp = r.sabe
@@ -51,7 +57,8 @@ def main() -> int:
     print(f"respondeu:      {respondeu / n:.0%}")
     print(f"fato esperado:  {fato / n:.0%}  (mínimo {args.minimo_fato:.0%})")
     print(f"citou a fonte:  {citou / n:.0%}")
-    ok = fato / n >= args.minimo_fato
+    print(f"recusou quando devia (fora da base ou sem permissão): {recusou}/{len(sem_resposta)}")
+    ok = fato / n >= args.minimo_fato and recusou / len(sem_resposta) >= args.minimo_recusa
     print("RESULTADO:", "PASSOU" if ok else "FALHOU")
     return 0 if ok else 1
 
