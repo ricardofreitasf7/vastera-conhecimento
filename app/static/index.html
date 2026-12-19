@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vastera Conhecimento</title>
+<style>
+  :root { --fundo:#0a0d13; --painel:#121826; --borda:#243042; --texto:#e6e9ef; --suave:#8f9bb0;
+          --verde:#3fe08a; --amarelo:#fbbf24; --azul:#4aa8ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:15px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+  .aviso { font-size: 12px; color: var(--suave); border:1px solid var(--borda); border-radius: 8px; padding: 6px 10px; display:inline-block; }
+  h1 { font-size: 30px; margin: 18px 0 4px; letter-spacing:-.5px; }
+  h1 span { color: var(--verde); }
+  .sub { color: var(--suave); margin: 0 0 26px; }
+  form { background: var(--painel); border:1px solid var(--borda); border-radius: 14px; padding: 16px; display:grid; gap:12px; }
+  label { font: 600 11px/1 ui-monospace, Consolas, monospace; letter-spacing: 1px; color: var(--suave); }
+  select, textarea, button { font: inherit; color: var(--texto); background: var(--fundo); border:1px solid var(--borda); border-radius: 10px; padding: 10px 12px; }
+  textarea { resize: vertical; min-height: 70px; }
+  .linha { display:flex; gap:12px; align-items:end; flex-wrap: wrap; }
+  .linha > div { display:grid; gap:6px; }
+  button { background: var(--verde); color: #06120b; font-weight: 700; border: 0; cursor: pointer; padding: 11px 20px; }
+  button:disabled { opacity: .6; cursor: progress; }
+  .exemplos { display:flex; gap:8px; flex-wrap:wrap; }
+  .exemplos button { background: transparent; color: var(--suave); border:1px solid var(--borda); font-weight: 500; padding: 5px 10px; font-size: 13px; }
+  #resposta { margin-top: 22px; display:none; background: var(--painel); border:1px solid var(--borda); border-radius: 14px; padding: 18px; }
+  #resposta.nao-sei { border-color: var(--amarelo); }
+  #texto { margin: 0 0 12px; white-space: pre-wrap; }
+  .fonte { border-top: 1px solid var(--borda); padding-top: 10px; margin-top: 10px; font-size: 13px; color: var(--suave); }
+  .fonte b { color: var(--azul); font-family: ui-monospace, Consolas, monospace; }
+  .meta { font: 12px ui-monospace, Consolas, monospace; color: var(--suave); }
+</style>
+</head>
+<body>
+<main>
+  <span class="aviso">Empresa fictícia · dados inventados para portfólio</span>
+  <h1>Vastera <span>Conhecimento</span></h1>
+  <p class="sub">Pergunte sobre as políticas da Vastera. A resposta cita a fonte e respeita o que o seu setor pode ver.</p>
+
+  <form id="form">
+    <div class="linha">
+      <div>
+        <label for="perfil">SEU PERFIL</label>
+        <select id="perfil">
+          <option value="colaborador">Colaborador</option>
+          <option value="rh">RH</option>
+          <option value="comercial">Comercial</option>
+          <option value="logistica">Logística</option>
+          <option value="sac">SAC</option>
+          <option value="diretoria">Diretoria</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;gap:6px">
+      <label for="pergunta">PERGUNTA</label>
+      <textarea id="pergunta" maxlength="500" placeholder="Ex.: Com quantos dias de antecedência peço férias?"></textarea>
+    </div>
+    <div class="exemplos" id="exemplos"></div>
+    <div><button id="enviar" type="submit">Perguntar</button></div>
+  </form>
+
+  <section id="resposta" aria-live="polite">
+    <p id="texto"></p>
+    <div id="fontes"></div>
+    <p class="meta" id="meta"></p>
+  </section>
+</main>
+<script>
+  const exemplos = [
+    ["colaborador", "Posso dividir minhas férias em três partes?"],
+    ["sac", "O produto chegou avariado, o que o cliente precisa fazer?"],
+    ["comercial", "Até quanto de desconto posso dar sem aprovação?"],
+    ["colaborador", "Qual a faixa salarial de analista júnior?"],
+  ];
+  const $ = (id) => document.getElementById(id);
+  for (const [perfil, pergunta] of exemplos) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = pergunta;
+    b.addEventListener("click", () => { $("perfil").value = perfil; $("pergunta").value = pergunta; });
+    $("exemplos").appendChild(b);
+  }
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const pergunta = $("pergunta").value.trim();
+    if (pergunta.length < 3) return;
+    $("enviar").disabled = true;
+    $("enviar").textContent = "Buscando…";
+    try {
+      const r = await fetch("/perguntar", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pergunta, perfil: $("perfil").value }),
+      });
+      const d = await r.json();
+      const box = $("resposta");
+      box.style.display = "block";
+      box.classList.toggle("nao-sei", !d.sabe);
+      $("texto").textContent = d.texto || d.detail || "Erro";
+      $("fontes").replaceChildren(...(d.fontes || []).map((f) => {
+        const div = document.createElement("div");
+        div.className = "fonte";
+        const b = document.createElement("b");
+        b.textContent = `[${f.n}] `;
+        div.append(b, document.createTextNode(`${f.fonte} · atualizado em ${f.atualizado}`));
+        return div;
+      }));
+      $("meta").textContent = d.modo ? `modo: ${d.modo}` : "";
+    } finally {
+      $("enviar").disabled = false;
+      $("enviar").textContent = "Perguntar";
+    }
+  });
+</script>
+</body>
+</html>

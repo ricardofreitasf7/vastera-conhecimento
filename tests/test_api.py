@@ -21,3 +21,8 @@ def test_perguntar_devolve_fontes():
 def test_perfil_invalido_da_422():
     r = cliente.post("/perguntar", json={"pergunta": "férias", "perfil": "hacker"})
     assert r.status_code == 422
+
+
+def test_pagina_inicial():
+    r = cliente.get("/")
+    assert r.status_code == 200 and "Vastera" in r.text

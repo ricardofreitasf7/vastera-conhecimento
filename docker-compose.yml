@@ -1,8 +1,32 @@
 services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: vastera
+      POSTGRES_PASSWORD: vastera
+      POSTGRES_DB: vastera
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vastera"]
+      interval: 3s
+      retries: 20
+
   api:
     build: .
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "8000:8000"
+    environment:
+      VASTERA_BUSCA: hibrida
+      VASTERA_PG: postgresql://vastera:vastera@db:5432/vastera
+      FASTEMBED_CACHE_PATH: /cache/fastembed
     env_file:
       - path: .env
         required: false
+    volumes:
+      - modelos:/cache   # o modelo de embedding (~1 GB) é baixado uma vez só
+    command: sh -c "python -m app.ingerir && uvicorn app.api:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  modelos:
