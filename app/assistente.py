@@ -18,6 +18,8 @@ from .busca import BM25, normalizar
 MODELO = os.environ.get("VASTERA_MODELO", "claude-haiku-5-5")
 NOTA_MINIMA = float(os.environ.get("VASTERA_NOTA_MINIMA", "2.5"))
 COBERTURA_MINIMA = float(os.environ.get("VASTERA_COBERTURA_MINIMA", "0.4"))
+SIMILARIDADE_MINIMA = float(os.environ.get("VASTERA_SIMILARIDADE_MINIMA", "0.55"))
+BUSCA = os.environ.get("VASTERA_BUSCA", "bm25")  # "bm25" ou "hibrida"
 
 NAO_SEI = ("Não encontrei essa informação nos documentos que o seu perfil pode consultar. "
            "Se for algo do seu setor, vale abrir um chamado para a área responsável.")
@@ -39,6 +41,18 @@ def limpar(texto: str) -> str:
     return texto.strip()
 
 
+def criar_vetorial(trechos: list[Trecho]):
+    """pgvector se VASTERA_PG estiver definida; senão, numpy em memória."""
+    from .embeddings import FastEmbed
+    modelo = FastEmbed()
+    url = os.environ.get("VASTERA_PG")
+    if url:
+        from .vetorial import VetorialPostgres
+        return VetorialPostgres(trechos, modelo, url)
+    from .vetorial import VetorialMemoria
+    return VetorialMemoria(trechos, modelo)
+
+
 @dataclass
 class Resposta:
     texto: str
@@ -48,10 +62,15 @@ class Resposta:
 
 
 class Assistente:
-    def __init__(self, trechos: list[Trecho] | None = None, cliente=None):
+    def __init__(self, trechos: list[Trecho] | None = None, cliente=None, vetorial=None,
+                 busca: str | None = None):
         self.trechos = trechos if trechos is not None else carregar()
         self._indices: dict[str, BM25] = {}
         self.cliente = cliente
+        self.busca = busca or BUSCA
+        self.vetorial = vetorial
+        if self.busca == "hibrida" and self.vetorial is None:
+            self.vetorial = criar_vetorial(self.trechos)
         if self.cliente is None and os.environ.get("ANTHROPIC_API_KEY"):
             import anthropic
             self.cliente = anthropic.Anthropic()
@@ -65,17 +84,35 @@ class Assistente:
             self._indices[perfil] = BM25(permissoes.filtrar(perfil, self.trechos))
         return self._indices[perfil]
 
-    def recuperar(self, pergunta: str, perfil: str, k: int = 3) -> list[tuple[Trecho, float]]:
+    def _lexical(self, pergunta: str, perfil: str, k: int) -> tuple[list[tuple[Trecho, float]], bool]:
         achados = self._indice(perfil).buscar(pergunta, k=k)
         if not achados:
-            return []
+            return [], False
         melhor, nota = achados[0]
         termos = set(normalizar(pergunta))
         presentes = termos & set(normalizar(f"{melhor.titulo} {melhor.secao} {melhor.texto}"))
         cobertura = len(presentes) / max(len(termos), 1)
-        if nota < NOTA_MINIMA or cobertura < COBERTURA_MINIMA:
+        return achados, nota >= NOTA_MINIMA and cobertura >= COBERTURA_MINIMA
+
+    def recuperar(self, pergunta: str, perfil: str, k: int = 3) -> list[tuple[Trecho, float]]:
+        if self.busca != "hibrida":
+            achados, confiante = self._lexical(pergunta, perfil, k)
+            return achados if confiante else []
+        lex, lex_ok = self._lexical(pergunta, perfil, 5)
+        vet = self.vetorial.buscar(pergunta, perfil, 5)
+        vet_ok = bool(vet) and vet[0][1] >= SIMILARIDADE_MINIMA
+        if not (lex_ok or vet_ok):
             return []
-        return achados
+        # Reciprocal Rank Fusion: junta as duas listas pela posição, não pela nota,
+        # porque BM25 e similaridade de cosseno estão em escalas diferentes.
+        notas: dict[str, float] = {}
+        por_id: dict[str, Trecho] = {}
+        for lista, peso in ((lex if lex_ok else [], 1.0), (vet, 1.0)):
+            for pos, (t, _) in enumerate(lista):
+                notas[t.id] = notas.get(t.id, 0.0) + peso / (60 + pos + 1)
+                por_id[t.id] = t
+        ordem = sorted(notas, key=notas.get, reverse=True)[:k]
+        return [(por_id[i], notas[i] * 100) for i in ordem]
 
     def perguntar(self, pergunta: str, perfil: str = "colaborador") -> Resposta:
         achados = self.recuperar(pergunta, perfil)

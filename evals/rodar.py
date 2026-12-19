@@ -23,15 +23,22 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--minimo-acerto", type=float, default=0.85)
     ap.add_argument("--minimo-nao-sei", type=float, default=0.80)
-    ap.add_argument("--detalhes", action="store_true")
+    ap.add_argument("--busca", choices=["bm25", "hibrida"], default="bm25")
+    ap.add_argument("--diagnostico", action="store_true",
+                    help="mostra a maior similaridade vetorial de cada caso (para calibrar o limite)")
     args = ap.parse_args()
 
     casos = [json.loads(l) for l in CASOS.read_text(encoding="utf-8").splitlines() if l.strip()]
-    a = Assistente()
+    a = Assistente(busca=args.busca)
     a.cliente = None  # os evals de busca nunca chamam o LLM
+    print(f"busca: {args.busca}")
     com, sem, acertos, recusas, vazamentos, falhas = 0, 0, 0, 0, 0, []
     for c in casos:
         r = a.perguntar(c["pergunta"], c["perfil"])
+        if args.diagnostico and a.vetorial is not None:
+            sim = a.vetorial.buscar(c["pergunta"], c["perfil"], 1)
+            tipo = "COM" if c["esperado"] else "SEM"
+            print(f"  diag {tipo} {c['id']:8} sim={sim[0][1]:.3f} {sim[0][0].id if sim else ''}")
         ids = [f["id"] for f in r.fontes]
         if c.get("proibido") and c["proibido"] in ids:
             vazamentos += 1

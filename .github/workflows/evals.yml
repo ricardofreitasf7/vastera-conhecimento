@@ -7,6 +7,18 @@ on:
 jobs:
   testes:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: vastera
+          POSTGRES_PASSWORD: vastera
+          POSTGRES_DB: vastera
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vastera" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      VASTERA_PG_TESTE: postgresql://vastera:vastera@localhost:5432/vastera
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,9 +26,18 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - name: Testes
+      - name: Testes (inclui pgvector)
         run: pytest -q
-      - name: Evals de busca e permissão
-        run: python -m evals.rodar
+      - name: Evals, busca por palavra (BM25)
+        run: python -m evals.rodar --busca bm25
+      - name: Cache do modelo de embedding
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/fastembed
+          key: fastembed-minilm-l12
+      - name: Evals, busca híbrida (BM25 + embeddings)
+        env:
+          FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+        run: python -m evals.rodar --busca hibrida --diagnostico
       - name: Imagem Docker
         run: docker build -t vastera-conhecimento .
