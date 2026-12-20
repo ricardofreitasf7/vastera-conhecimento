@@ -21,6 +21,8 @@ COBERTURA_MINIMA = float(os.environ.get("VASTERA_COBERTURA_MINIMA", "0.4"))
 SIMILARIDADE_MINIMA = float(os.environ.get("VASTERA_SIMILARIDADE_MINIMA", "0.56"))
 BUSCA = os.environ.get("VASTERA_BUSCA", "bm25")  # "bm25" ou "hibrida"
 
+NAO_SEI_RICARDO = ("Essa informação não está na base sobre o Ricardo. "
+                   "Vale perguntar direto a ele pelo LinkedIn: linkedin.com/in/ricardo-freitas-2aa085208")
 NAO_SEI = ("Não encontrei essa informação nos documentos que o seu perfil pode consultar. "
            "Se for algo do seu setor, vale abrir um chamado para a área responsável.")
 
@@ -121,9 +123,10 @@ class Assistente:
         return [(por_id[i], notas[i] * 100) for i in ordem]
 
     def perguntar(self, pergunta: str, perfil: str = "colaborador") -> Resposta:
+        nao_sei = NAO_SEI_RICARDO if perfil == "recrutador" else NAO_SEI
         achados = self.recuperar(pergunta, perfil)
         if not achados:
-            return Resposta(NAO_SEI, sabe=False)
+            return Resposta(nao_sei, sabe=False)
         fontes = [{"n": i + 1, "id": t.id, "fonte": t.fonte, "atualizado": t.atualizado,
                    "nota": round(n, 2)} for i, (t, n) in enumerate(achados)]
         if self.cliente is None:
@@ -141,10 +144,11 @@ class Assistente:
             output_config={"effort": "low"},
             messages=[{"role": "user", "content": f"Trechos:\n{contexto}\n\nPergunta: {pergunta}"}],
         )
+        nao_sei = NAO_SEI_RICARDO if perfil == "recrutador" else NAO_SEI
         if msg.stop_reason == "refusal":
-            return Resposta(NAO_SEI, sabe=False, modo="llm")
+            return Resposta(nao_sei, sabe=False, modo="llm")
         texto = limpar("".join(b.text for b in msg.content if b.type == "text"))
         if not texto or "NAO_SEI" in texto:
-            return Resposta(NAO_SEI, sabe=False, modo="llm")
+            return Resposta(nao_sei, sabe=False, modo="llm")
         usados = {f["n"] for f in fontes if f"[{f['n']}]" in texto}
         return Resposta(texto, fontes=[f for f in fontes if f["n"] in usados] or fontes, modo="llm")
