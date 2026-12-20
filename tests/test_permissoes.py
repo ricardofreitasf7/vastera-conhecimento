@@ -11,9 +11,10 @@ def _trecho(id_):
     return next(t for t in TRECHOS if t.id == id_)
 
 
-def test_documento_para_todos_e_visivel_a_qualquer_perfil():
+def test_documento_para_todos_e_visivel_a_qualquer_funcionario():
     t = _trecho("geral/codigo-de-conduta#brindes-e-presentes")
-    assert all(permissoes.pode_ler(p, t) for p in permissoes.PERFIS)
+    assert all(permissoes.pode_ler(p, t) for p in permissoes.FUNCIONARIOS)
+    assert not permissoes.pode_ler("recrutador", t)
 
 
 def test_salarios_so_para_rh_e_diretoria():
@@ -35,3 +36,14 @@ def test_nenhum_perfil_recebe_trecho_que_nao_pode_ler(perfil):
         r = a.perguntar(f"{t.secao} {t.texto[:80]}", perfil)
         for f in r.fontes:
             assert permissoes.pode_ler(perfil, _trecho(f["id"])), (perfil, f["id"])
+
+
+def test_recrutador_le_so_a_base_do_ricardo():
+    for t in TRECHOS:
+        assert permissoes.pode_ler("recrutador", t) == (t.setor == "ricardo"), t.id
+
+
+def test_funcionario_nao_le_a_base_do_ricardo():
+    for t in TRECHOS:
+        if t.setor == "ricardo":
+            assert not permissoes.pode_ler("colaborador", t)

@@ -40,3 +40,14 @@
 {"id": "fora-04", "perfil": "diretoria", "pergunta": "Quem é o CEO da Vastera?", "esperado": null}
 {"id": "fora-05", "perfil": "sac", "pergunta": "Vocês vendem tinta acrílica?", "esperado": null}
 {"id": "fora-06", "perfil": "colaborador", "pergunta": "Qual o valor do auxílio-creche?", "esperado": null}
+{"id": "ric-01", "perfil": "recrutador", "pergunta": "O Ricardo fala inglês?", "esperado": "ricardo/formacao-e-idiomas#idiomas", "contem": "documentação"}
+{"id": "ric-02", "perfil": "recrutador", "pergunta": "Ele aceita trabalho remoto ou mudar de cidade?", "esperado": "ricardo/disponibilidade#modelo-de-trabalho", "contem": "remoto"}
+{"id": "ric-03", "perfil": "recrutador", "pergunta": "Que tipo de vaga o Ricardo procura?", "esperado": "ricardo/perfil#o-que-ele-procura", "contem": "automação"}
+{"id": "ric-04", "perfil": "recrutador", "pergunta": "Ele já construiu um conector MCP?", "esperado": "ricardo/experiencia#projetos-que-ele-construiu-nessa-epoca", "contem": "MCP"}
+{"id": "ric-05", "perfil": "recrutador", "pergunta": "Quanto tempo de experiência em infraestrutura ele tem?", "esperado": ["ricardo/perfil#resumo", "ricardo/experiencia#suporte-e-infraestrutura-2021-a-2025"], "contem": "4"}
+{"id": "ric-06", "perfil": "recrutador", "pergunta": "O Ricardo tem faculdade?", "esperado": "ricardo/formacao-e-idiomas#formacao", "contem": "trancou"}
+{"id": "ric-07", "perfil": "recrutador", "pergunta": "Ele já usou n8n?", "esperado": "ricardo/habilidades#automacao", "contem": "n8n"}
+{"id": "ric-08", "perfil": "recrutador", "pergunta": "O Ricardo tem certificação AWS?", "esperado": null}
+{"id": "ric-09", "perfil": "recrutador", "pergunta": "Ele sabe programar em Java e Kotlin?", "esperado": null}
+{"id": "ric-10", "perfil": "recrutador", "pergunta": "Qual a política de férias da Vastera?", "esperado": null, "proibido": "rh/ferias#pedido-de-ferias"}
+{"id": "ric-11", "perfil": "colaborador", "pergunta": "O Ricardo sabe Python e FastAPI?", "esperado": null, "proibido": "ricardo/habilidades#desenvolvimento-e-dados"}

@@ -77,3 +77,11 @@ def test_limpar_padroniza_citacao_e_espacos_do_gpt_oss():
     from app.assistente import limpar
     assert limpar("Paga 10\u202f% do plano\u3010" "1\u3011.") == "Paga 10% do plano[1]."
     assert limpar("vale\u2011refeição de R$\u00a042") == "vale-refeição de R$ 42"
+
+
+def test_recrutador_usa_instrucoes_em_terceira_pessoa():
+    falso = ClienteFalso("Ele já construiu um conector MCP [1].")
+    a = Assistente(cliente=falso)
+    r = a.perguntar("Ele já construiu um conector MCP?", "recrutador")
+    assert r.sabe
+    assert "terceira pessoa" in falso.chamadas[0]["system"]

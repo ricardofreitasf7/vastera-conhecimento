@@ -30,6 +30,12 @@ Cite a fonte de cada afirmação com o número do trecho entre colchetes, como [
 Se os trechos não respondem à pergunta, responda exatamente: NAO_SEI.
 Nunca invente valores, prazos ou nomes que não estejam nos trechos."""
 
+INSTRUCOES_RICARDO = """Você é o assistente do portfólio de Ricardo Freitas e responde a recrutadores.
+Fale do Ricardo sempre em terceira pessoa ("ele", "o Ricardo"), em português, em no máximo 4 frases,
+usando SOMENTE os trechos fornecidos. Cite a fonte de cada afirmação como [1].
+Não exagere nem complete com suposições: se os trechos não respondem, responda exatamente: NAO_SEI.
+Nunca fale de salário, motivos de saída de empregos ou dados pessoais que não estejam nos trechos."""
+
 
 def limpar(texto: str) -> str:
     """Padroniza a saída do modelo: alguns (como o gpt-oss) citam com 【1】 e usam
@@ -123,15 +129,15 @@ class Assistente:
         if self.cliente is None:
             t = achados[0][0]
             return Resposta(f"{t.texto} [1]", fontes=fontes)
-        return self._com_llm(pergunta, achados, fontes)
+        return self._com_llm(pergunta, achados, fontes, perfil)
 
-    def _com_llm(self, pergunta, achados, fontes) -> Resposta:
+    def _com_llm(self, pergunta, achados, fontes, perfil="colaborador") -> Resposta:
         contexto = "\n\n".join(f"[{i + 1}] {t.fonte} (atualizado em {t.atualizado})\n{t.texto}"
                                for i, (t, _) in enumerate(achados))
         msg = self.cliente.messages.create(
             model=MODELO,
             max_tokens=1024,
-            system=INSTRUCOES,
+            system=INSTRUCOES_RICARDO if perfil == "recrutador" else INSTRUCOES,
             output_config={"effort": "low"},
             messages=[{"role": "user", "content": f"Trechos:\n{contexto}\n\nPergunta: {pergunta}"}],
         )

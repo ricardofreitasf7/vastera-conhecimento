@@ -71,5 +71,5 @@ class VetorialPostgres:
             cur.execute("""SELECT id, 1 - (embedding <=> %s::vector) AS similaridade
                            FROM trechos WHERE acesso && %s::text[]
                            ORDER BY embedding <=> %s::vector LIMIT %s""",
-                        (q, [perfil, "todos"], q, k))
+                        (q, [perfil, "todos"] if perfil in permissoes.FUNCIONARIOS else [perfil], q, k))
             return [(self.trechos[i], float(s)) for i, s in cur.fetchall() if i in self.trechos]

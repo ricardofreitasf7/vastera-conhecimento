@@ -5,13 +5,18 @@ from __future__ import annotations
 from .base import Trecho
 
 # Perfis de usuário da Vastera (fictícios). "colaborador" é qualquer funcionário.
-PERFIS = {"colaborador", "rh", "comercial", "logistica", "sac", "diretoria"}
+# "recrutador" não é da Vastera: lê só a base "Sobre o Ricardo".
+PERFIS = {"colaborador", "rh", "comercial", "logistica", "sac", "diretoria", "recrutador"}
+FUNCIONARIOS = PERFIS - {"recrutador"}
 
 
 def pode_ler(perfil: str, trecho: Trecho) -> bool:
     if perfil not in PERFIS:
         raise ValueError(f"perfil desconhecido: {perfil}")
-    return "todos" in trecho.acesso or perfil in trecho.acesso
+    if perfil in trecho.acesso:
+        return True
+    # "todos" quer dizer todos os funcionários da Vastera, não visitantes
+    return "todos" in trecho.acesso and perfil in FUNCIONARIOS
 
 
 def filtrar(perfil: str, trechos: list[Trecho]) -> list[Trecho]:

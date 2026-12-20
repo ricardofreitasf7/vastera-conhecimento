@@ -45,7 +45,8 @@ def main() -> int:
             falhas.append((c["id"], "VAZAMENTO", ids))
         if c["esperado"]:
             com += 1
-            if c["esperado"] in ids:
+            esperados = c["esperado"] if isinstance(c["esperado"], list) else [c["esperado"]]
+            if any(e in ids for e in esperados):
                 acertos += 1
             else:
                 falhas.append((c["id"], "não achou", ids))

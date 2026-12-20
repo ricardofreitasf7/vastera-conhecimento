@@ -26,3 +26,13 @@ def test_perfil_invalido_da_422():
 def test_pagina_inicial():
     r = cliente.get("/")
     assert r.status_code == 200 and "Vastera" in r.text
+
+
+def test_limite_por_hora(monkeypatch):
+    monkeypatch.setattr(api, "LIMITE_POR_HORA", 2)
+    api._pedidos.clear()
+    corpo = {"pergunta": "Qual o prazo de entrega para o Nordeste?", "perfil": "sac"}
+    assert cliente.post("/perguntar", json=corpo).status_code == 200
+    assert cliente.post("/perguntar", json=corpo).status_code == 200
+    assert cliente.post("/perguntar", json=corpo).status_code == 429
+    api._pedidos.clear()

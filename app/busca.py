@@ -24,9 +24,13 @@ def normalizar(texto: str) -> list[str]:
 
 def _radical(t: str) -> str:
     """Stemmer bem simples: tira plural e algumas terminações comuns."""
-    for suf in ("coes", "mente", "cao", "oes", "ais", "eis", "res", "es", "s"):
+    for suf in ("coes", "mente", "ados", "adas", "cao", "oes", "ais", "eis", "res", "ado", "ada", "es", "s"):
         if len(t) > len(suf) + 3 and t.endswith(suf):
-            return t[: -len(suf)]
+            t = t[: -len(suf)]
+            break
+    # tira a vogal final: "avaria" e "avariado" viram "avari"
+    if len(t) > 4 and t[-1] in "aeo":
+        t = t[:-1]
     return t
 
 
